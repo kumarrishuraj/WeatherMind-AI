@@ -7,8 +7,8 @@
 
 /* ─── CONFIG ─── */
 const CONFIG = {
-  apiUrl:     'http://127.0.0.1:5000/chat',
-  healthUrl:  'http://127.0.0.1:5000/health',
+  apiUrl:     'https://weathermind-ai.onrender.com/chat',
+  healthUrl:  'https://weathermind-ai.onrender.com/health',
   timeout:    18000,
   raindrops:  80,
   stars:      60,
