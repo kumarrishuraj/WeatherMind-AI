@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Weather Assistant – intelligent conversational weather chatbot powered by ML and real-time data." />
+  <title>WeatherMind AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="bg-scene" id="bgScene" aria-hidden="true">
+    <div class="aurora"></div>
+    <div class="sun-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+    <div class="rain-container" id="rainContainer"></div>
+    <div class="stars" id="starsLayer"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <header class="app-header" role="banner">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true"><span class="brand-icon-inner">🌤️</span></div>
+          <div class="brand-text">
+            <h1 class="brand-title">WeatherMind AI</h1>
+            <p class="brand-subtitle">Real-time · ML-powered · Conversational</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="status-pill" id="statusPill" role="status" aria-live="polite">
+            <span class="status-dot" id="statusDot"></span>
+            <span class="status-label" id="statusLabel">Online</span>
+          </div>
+          <button class="icon-btn theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+            <span id="themeIcon">🌙</span>
+          </button>
+          <button class="icon-btn clear-btn" id="clearBtn" title="Clear chat" aria-label="Clear conversation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" role="main">
+
+      <!-- WEATHER CARD -->
+      <section class="weather-card-section" aria-label="Current Weather">
+        <div class="weather-card glass-card" id="weatherCard">
+          <div class="weather-skeleton" id="weatherSkeleton" aria-hidden="true">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line tall"></div>
+            <div class="skeleton-row">
+              <div class="skeleton-block"></div>
+              <div class="skeleton-block"></div>
+              <div class="skeleton-block"></div>
+            </div>
+          </div>
+          <div class="weather-data hidden" id="weatherData">
+            <div class="weather-main">
+              <div class="weather-left">
+                <div class="weather-location-row">
+                  <span class="weather-icon-lg" id="weatherIcon">🌤️</span>
+                  <div>
+                    <div class="city-name" id="cityName">—</div>
+                    <div class="condition-label" id="conditionLabel">—</div>
+                  </div>
+                </div>
+                <div class="weather-temp" id="weatherTemp">—</div>
+                <div class="feels-like" id="feelsLikeEl">Feels like —</div>
+              </div>
+              <div class="weather-right">
+                <div class="rain-ring-container">
+                  <svg class="rain-ring" viewBox="0 0 80 80" aria-hidden="true">
+                    <circle class="rain-ring-track" cx="40" cy="40" r="32"/>
+                    <circle class="rain-ring-fill" id="rainRingFill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/>
+                  </svg>
+                  <div class="rain-ring-label">
+                    <span class="rain-ring-pct" id="rainPct">—</span>
+                    <span class="rain-ring-text">Rain</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="weather-stats">
+              <div class="stat-chip"><span class="stat-icon">💧</span><div><div class="stat-value" id="humidityValue">—</div><div class="stat-label">Humidity</div></div></div>
+              <div class="stat-chip"><span class="stat-icon">💨</span><div><div class="stat-value" id="windValue">—</div><div class="stat-label">Wind</div></div></div>
+              <div class="stat-chip"><span class="stat-icon">🌡️</span><div><div class="stat-value" id="pressureValue">—</div><div class="stat-label">Pressure</div></div></div>
+              <div class="stat-chip"><span class="stat-icon">👁️</span><div><div class="stat-value" id="visibilityValue">—</div><div class="stat-label">Visibility</div></div></div>
+            </div>
+            <div class="weather-updated"><span id="weatherUpdatedTime">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOURLY TEMPERATURE CHART -->
+      <section class="charts-section hidden" id="chartsSection" aria-label="Weather Charts">
+        <div class="chart-card glass-card chart-full">
+          <h3 class="chart-title">🌡️ Hourly Temperature</h3>
+          <div class="chart-wrapper"><canvas id="tempChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- 5-DAY FORECAST -->
+      <section class="forecast-section hidden" id="forecastSection" aria-label="5-Day Forecast">
+        <h2 class="section-title">📅 5-Day Forecast</h2>
+        <div class="forecast-scroll" id="forecastScroll"></div>
+      </section>
+
+      <!-- CHAT -->
+      <section class="chat-section" aria-label="Chat Interface">
+        <div class="chat-container glass-card">
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Conversation history"></div>
+          <div class="typing-indicator hidden" id="typingIndicator" role="status" aria-label="Assistant is thinking">
+            <div class="bot-avatar-sm" aria-hidden="true">🤖</div>
+            <div class="typing-bubble">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <span class="typing-text">WeatherMind is thinking…</span>
+          </div>
+          <div class="chat-input-area">
+            <div class="input-wrapper">
+              <button class="icon-btn mic-btn" id="micBtn" title="Voice input" aria-label="Start voice input">
+                <svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </button>
+              <textarea class="chat-input" id="chatInput" rows="1"
+                placeholder="Ask about weather, rain, temperature, forecast…"
+                aria-label="Type your weather question" maxlength="500"></textarea>
+              <button class="send-btn" id="sendBtn" aria-label="Send message" title="Send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+            <p class="input-hint">Press <kbd>Enter</kbd> to send &middot; <kbd>Shift+Enter</kbd> for new line &middot; <kbd>🎤</kbd> for voice</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer" role="contentinfo">
+      <p>WeatherMind AI &copy; 2026 &middot; OpenWeatherMap + Groq AI + ML &middot; Verify forecasts independently.</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
